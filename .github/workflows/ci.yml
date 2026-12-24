@@ -17,9 +17,9 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: "10.0.x"
-      - run: dotnet restore SalonBooking.slnx
-      - run: dotnet build SalonBooking.slnx --no-restore -c Release
-      - run: dotnet test SalonBooking.slnx --no-build -c Release --logger "console;verbosity=normal"
+      - run: dotnet restore SalonSaas.slnx
+      - run: dotnet build SalonSaas.slnx --no-restore -c Release
+      - run: dotnet test SalonSaas.slnx --no-build -c Release --logger "console;verbosity=normal"
 
   web:
     name: Web (Next.js) lint, tests and build

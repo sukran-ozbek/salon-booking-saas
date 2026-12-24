@@ -7,13 +7,13 @@ services:
     environment:
       POSTGRES_USER: salon
       POSTGRES_PASSWORD: salon
-      POSTGRES_DB: salon_booking
+      POSTGRES_DB: salon_saas
     ports:
       - "5432:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U salon -d salon_booking"]
+      test: ["CMD-SHELL", "pg_isready -U salon -d salon_saas"]
       interval: 5s
       retries: 10
 
@@ -24,9 +24,10 @@ services:
         condition: service_healthy
     environment:
       ASPNETCORE_ENVIRONMENT: Production
-      ConnectionStrings__Default: Host=db;Port=5432;Database=salon_booking;Username=salon;Password=salon
+      ConnectionStrings__Default: Host=db;Port=5432;Database=salon_saas;Username=salon;Password=salon
       Jwt__SigningKey: docker-compose-local-key-change-me-0123456789
-      Salon__PublicSiteUrl: http://localhost:3000
+      Platform__PublicSiteUrl: http://localhost:3000
+      Billing__Provider: Demo
       Cors__AllowedOrigins__0: http://localhost:3000
     ports:
       - "5080:8080"
