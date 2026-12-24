@@ -1,6 +1,6 @@
 import type { LoginResponse } from "./types";
 
-const KEY = "salon-admin-session";
+const KEY = "salon-saas-admin-session";
 
 /**
  * The admin token lives in sessionStorage, so it's gone when the tab closes.
@@ -18,7 +18,8 @@ export function parseSession(raw: string | null, now: Date = new Date()): LoginR
   if (!raw) return null;
   try {
     const session = JSON.parse(raw) as LoginResponse;
-    if (!session.token || new Date(session.expiresAtUtc) <= now) return null;
+    // A session saved before businesses existed has no business: treat it as signed out.
+    if (!session.token || !session.business?.slug || new Date(session.expiresAtUtc) <= now) return null;
     return session;
   } catch {
     return null;

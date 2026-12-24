@@ -7,15 +7,17 @@ import { SiteHeader } from "@/components/SiteHeader";
 import { Card, DemoBanner, ErrorNote, Spinner, StatusBadge } from "@/components/ui";
 import { api, ApiError } from "@/lib/api";
 import { formatInZone, formatLongDate, formatPrice } from "@/lib/format";
-import type { Booking } from "@/lib/types";
+import type { Booking, SalonInfo } from "@/lib/types";
 import { useLoad } from "@/lib/useLoad";
 
 export default function ManageBookingPage() {
-  const { token } = useParams<{ token: string }>();
+  const { slug, token } = useParams<{ slug: string; token: string }>();
+  const root = `/api/t/${encodeURIComponent(slug)}`;
   const { data: booking, error, loading, setData } = useLoad(
-    () => api<Booking>(`/api/bookings/manage/${encodeURIComponent(token)}`),
+    () => api<Booking>(`${root}/bookings/manage/${encodeURIComponent(token)}`),
     token,
   );
+  const { data: salon } = useLoad(() => api<SalonInfo>(root), slug);
   const [confirming, setConfirming] = useState(false);
   const [busy, setBusy] = useState(false);
   const [cancelError, setCancelError] = useState<string | null>(null);
@@ -24,7 +26,7 @@ export default function ManageBookingPage() {
     setBusy(true);
     setCancelError(null);
     try {
-      setData(await api<Booking>(`/api/bookings/manage/${encodeURIComponent(token)}/cancel`, { method: "POST" }));
+      setData(await api<Booking>(`${root}/bookings/manage/${encodeURIComponent(token)}/cancel`, { method: "POST" }));
       setConfirming(false);
     } catch (e) {
       setCancelError(e instanceof ApiError ? e.message : "Something went wrong.");
@@ -36,7 +38,7 @@ export default function ManageBookingPage() {
   return (
     <>
       <DemoBanner />
-      <SiteHeader />
+      <SiteHeader slug={slug} name={salon?.name} />
       <main className="mx-auto max-w-xl px-4 py-12">
         <h1 className="font-display mb-6 text-3xl font-semibold">Your booking</h1>
         {loading && <Spinner />}
@@ -101,7 +103,7 @@ export default function ManageBookingPage() {
             {booking.status === "Cancelled" && (
               <p className="mt-6 border-t border-stone-200 pt-6 text-sm text-stone-600">
                 This booking is cancelled.{" "}
-                <Link href="/book" className="text-rose-700 underline">
+                <Link href={`/s/${slug}/book`} className="text-rose-700 underline">
                   Book another time
                 </Link>
               </p>

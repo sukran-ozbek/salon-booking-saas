@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { fakeApi } from "@/test/fakeApi";
 import ManageBookingPage from "./page";
 
-vi.mock("next/navigation", () => ({ useParams: () => ({ token: "tok123" }) }));
+vi.mock("next/navigation", () => ({ useParams: () => ({ slug: "lumen", token: "tok123" }) }));
 vi.mock("next/link", () => ({
   default: ({ href, children }: { href: string; children: React.ReactNode }) => <a href={href}>{children}</a>,
 }));
@@ -38,8 +38,9 @@ describe("Manage booking page", () => {
 
   it("asks before cancelling, then shows the booking as cancelled", async () => {
     const calls = fakeApi({
-      "GET /api/bookings/manage/tok123": () => ({ body: booking }),
-      "POST /api/bookings/manage/tok123/cancel": () => ({ body: { ...booking, status: "Cancelled", canCancel: false } }),
+      "GET /api/t/lumen": () => ({ body: { name: "Lumen Hair & Beauty" } }),
+      "GET /api/t/lumen/bookings/manage/tok123": () => ({ body: booking }),
+      "POST /api/t/lumen/bookings/manage/tok123/cancel": () => ({ body: { ...booking, status: "Cancelled", canCancel: false } }),
     });
     const user = userEvent.setup();
     render(<ManageBookingPage />);

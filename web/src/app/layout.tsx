@@ -6,9 +6,9 @@ const geist = Geist({ variable: "--font-geist-sans", subsets: ["latin", "latin-e
 const fraunces = Fraunces({ variable: "--font-fraunces", subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: "Lumen Hair & Beauty · Book online",
+  title: "Salon Booking SaaS · Online booking for salons",
   description:
-    "Demo booking site for a hair and beauty salon: online booking, staff calendars, reminders and a no-show report. All data is fictional.",
+    "Multi-tenant booking platform demo: businesses sign up, choose a plan and take online bookings with staff calendars, reminders and a no-show report. All data is fictional and payments run in test mode.",
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {

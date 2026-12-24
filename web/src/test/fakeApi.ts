@@ -19,6 +19,7 @@ export function fakeApi(routes: Record<string, Handler>) {
 }
 
 export const salon = {
+  slug: "lumen",
   name: "Lumen Hair & Beauty",
   tagline: "Hair, nails and skin care",
   address: "12 Example Street",
@@ -27,6 +28,8 @@ export const salon = {
   timeZone: "Europe/London",
   maxDaysAhead: 30,
   freeCancellationHours: 2,
+  acceptingBookings: true,
+  smsReminders: true,
 };
 
 export const services = [

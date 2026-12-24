@@ -9,8 +9,9 @@ import { saveSession } from "@/lib/session";
 import type { LoginResponse } from "@/lib/types";
 
 const demoAccounts = [
-  { label: "Owner", email: "owner@lumen.example", note: "Sees every calendar, the report and messages" },
-  { label: "Stylist", email: "maya@lumen.example", note: "Sees only Maya's own calendar" },
+  { label: "Lumen owner", email: "owner@lumen.example", note: "Studio plan: every calendar, setup, report, billing" },
+  { label: "Lumen stylist", email: "maya@lumen.example", note: "Staff role: sees only Maya's own calendar" },
+  { label: "Northside owner", email: "owner@northside.example", note: "Starter trial: a separate business with its own data" },
 ];
 
 export default function LoginPage() {
@@ -39,7 +40,7 @@ export default function LoginPage() {
     <main className="flex min-h-screen items-center justify-center bg-stone-50 px-4">
       <div className="w-full max-w-sm">
         <Link href="/" className="font-display mb-6 block text-center text-2xl font-semibold">
-          Lumen <span className="text-rose-600">Admin</span>
+          Salon Booking <span className="text-rose-600">SaaS</span>
         </Link>
         <Card className="p-6">
           <form onSubmit={submit} className="space-y-4">
@@ -59,6 +60,12 @@ export default function LoginPage() {
             </button>
           </form>
         </Card>
+        <p className="mt-4 text-center text-sm text-stone-600">
+          New here?{" "}
+          <Link href="/signup" className="text-rose-700 underline">
+            Start a free trial
+          </Link>
+        </p>
 
         <div className="mt-6 rounded-2xl border border-dashed border-stone-300 p-4 text-sm">
           <p className="font-medium">Demo accounts (password: demo1234)</p>

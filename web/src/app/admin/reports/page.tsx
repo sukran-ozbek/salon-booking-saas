@@ -1,7 +1,7 @@
 import { AdminShell } from "@/components/AdminShell";
 import { ReportView } from "@/components/ReportView";
 
-export const metadata = { title: "No-show report · Lumen Admin" };
+export const metadata = { title: "No-show report · Admin" };
 
 export default function ReportsPage() {
   return (

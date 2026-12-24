@@ -16,8 +16,9 @@ const DAYS_SHOWN = 14;
 
 type Details = { name: string; email: string; phone: string; reminderChannel: ReminderChannel; notes: string };
 
-export function BookingWizard() {
+export function BookingWizard({ slug }: { slug: string }) {
   const params = useSearchParams();
+  const root = `/api/t/${encodeURIComponent(slug)}`;
   const [serviceId, setServiceId] = useState<string | null>(params.get("service"));
   const [staffChoice, setStaffChoice] = useState<string | null>(null);
   const [date, setDate] = useState<string | null>(null);
@@ -28,8 +29,8 @@ export function BookingWizard() {
   const [result, setResult] = useState<CreateBookingResponse | null>(null);
 
   const base = useLoad(
-    () => Promise.all([api<SalonInfo>("/api/salon"), api<Service[]>("/api/services"), api<Staff[]>("/api/staff")]),
-    "base",
+    () => Promise.all([api<SalonInfo>(root), api<Service[]>(`${root}/services`), api<Staff[]>(`${root}/staff`)]),
+    slug,
   );
   const [salon, services, staff] = base.data ?? [null, [] as Service[], [] as Staff[]];
 
@@ -42,7 +43,7 @@ export function BookingWizard() {
   const slotsKey = service && staffChoice && activeDate ? `${service.id}|${staffChoice}|${activeDate}` : null;
   const availability = useLoad(() => {
     const staffParam = staffChoice && staffChoice !== ANYONE ? `&staffId=${staffChoice}` : "";
-    return api<Availability>(`/api/availability?serviceId=${serviceId}&date=${activeDate}${staffParam}`);
+    return api<Availability>(`${root}/availability?serviceId=${serviceId}&date=${activeDate}${staffParam}`);
   }, slotsKey);
 
   const staffName = (id: string) => staff.find((s) => s.id === id)?.name ?? "";
@@ -53,7 +54,7 @@ export function BookingWizard() {
     setSubmitting(true);
     setSubmitError(null);
     try {
-      const created = await api<CreateBookingResponse>("/api/bookings", {
+      const created = await api<CreateBookingResponse>(`${root}/bookings`, {
         method: "POST",
         body: JSON.stringify({
           serviceId: service.id,
@@ -81,6 +82,16 @@ export function BookingWizard() {
   if (base.loading) return <Spinner />;
   if (base.error) return <ErrorNote message={base.error.message} onRetry={base.reload} />;
   if (result && salon) return <Confirmation result={result} salon={salon} />;
+  if (salon && !salon.acceptingBookings) {
+    return (
+      <Card className="p-8 text-center">
+        <h1 className="font-display text-2xl font-semibold">Online booking is paused</h1>
+        <p className="mt-3 text-stone-600">
+          {salon.name} isn&apos;t taking online bookings right now.{salon.phone ? ` Please call ${salon.phone} to book.` : ""}
+        </p>
+      </Card>
+    );
+  }
 
   return (
     <div className="space-y-6">
@@ -175,7 +186,7 @@ export function BookingWizard() {
                   </div>
                 </div>
               ))}
-            {salon && <p className="text-xs text-stone-500">Times are shown in the salon&apos;s time zone ({salon.timeZone}).</p>}
+            {salon && <p className="text-xs text-stone-500">Times are shown in the business&apos;s local time ({salon.timeZone}).</p>}
           </div>
         </Step>
       )}
@@ -199,6 +210,7 @@ export function BookingWizard() {
               <input id="phone" type="tel" autoComplete="tel" placeholder="+44 7700 900123" value={details.phone} onChange={(e) => setDetails({ ...details, phone: e.target.value })} className={inputClass} />
             </Field>
 
+            {salon?.smsReminders && (
             <fieldset>
               <legend className="mb-1 text-sm font-medium">Remind me by</legend>
               <div className="flex flex-wrap gap-4 text-sm">
@@ -210,6 +222,7 @@ export function BookingWizard() {
                 ))}
               </div>
             </fieldset>
+            )}
 
             <Field label="Anything we should know? (optional)" name="notes" error={submitError?.fieldErrors.notes}>
               <textarea id="notes" rows={2} maxLength={500} value={details.notes} onChange={(e) => setDetails({ ...details, notes: e.target.value })} className={inputClass} />
@@ -263,13 +276,13 @@ function Step({ number, title, done, summary, onEdit, children }: {
 
 function Confirmation({ result, salon }: { result: CreateBookingResponse; salon: SalonInfo }) {
   const b = result.booking;
-  const manageHref = `/manage/${result.manageToken}`;
+  const manageHref = `/s/${salon.slug}/manage/${result.manageToken}`;
 
   function downloadIcs() {
     const ics = buildIcs({
       uid: b.id,
       title: `${b.serviceName} at ${salon.name}`,
-      location: salon.address,
+      location: salon.address ?? salon.name,
       description: `With ${b.staffName}. Manage your booking: ${window.location.origin}${manageHref}`,
       startUtc: b.startUtc,
       endUtc: b.endUtc,
@@ -291,7 +304,7 @@ function Confirmation({ result, salon }: { result: CreateBookingResponse; salon:
         <br />
         {formatLongDate(b.localDate)} at {b.localTime}
       </p>
-      <p className="mt-2 text-stone-600">{formatPrice(b.price, b.currency)}, paid at the salon.</p>
+      <p className="mt-2 text-stone-600">{formatPrice(b.price, b.currency)}, paid in person.</p>
       <p className="mx-auto mt-6 max-w-md text-sm text-stone-600">
         We&apos;ve sent a confirmation to your email with a link to manage your booking. In this demo the message appears in the
         admin panel instead. You can cancel free of charge up to {salon.freeCancellationHours} hours before.

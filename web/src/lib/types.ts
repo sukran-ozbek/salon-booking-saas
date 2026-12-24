@@ -1,14 +1,17 @@
 // Shapes returned by the ASP.NET Core API (see /swagger on the API).
 
 export type SalonInfo = {
+  slug: string;
   name: string;
-  tagline: string;
-  address: string;
-  phone: string;
+  tagline: string | null;
+  address: string | null;
+  phone: string | null;
   currency: string;
   timeZone: string;
   maxDaysAhead: number;
   freeCancellationHours: number;
+  acceptingBookings: boolean;
+  smsReminders: boolean;
 };
 
 export type Service = {
@@ -79,10 +82,17 @@ export type UserInfo = {
   staffMemberId: string | null;
 };
 
+export type BusinessRef = {
+  id: string;
+  slug: string;
+  name: string;
+};
+
 export type LoginResponse = {
   token: string;
   expiresAtUtc: string;
   user: UserInfo;
+  business: BusinessRef;
 };
 
 export type CalendarBooking = {
@@ -155,3 +165,104 @@ export type NotificationEntry = {
   error: string | null;
   createdAtUtc: string;
 };
+
+// ── SaaS: plans, billing and setup ──────────────────────────────────────────
+
+export type Plan = {
+  code: "starter" | "studio" | "pro";
+  name: string;
+  monthlyPrice: number;
+  currency: string;
+  maxStaff: number;
+  maxBookingsPerMonth: number | null;
+  smsReminders: boolean;
+  noShowReport: boolean;
+  highlights: string[];
+};
+
+export type BillingState =
+  | "trialing"
+  | "trial_ended"
+  | "active"
+  | "canceling"
+  | "canceled"
+  | "past_due"
+  | "past_due_locked"
+  | "incomplete";
+
+export type BillingOverview = {
+  mode: "demo" | "stripe_test";
+  plan: Plan;
+  status: string;
+  state: BillingState;
+  message: string;
+  canTakeBookings: boolean;
+  daysLeft: number | null;
+  trialEndsAtUtc: string | null;
+  currentPeriodEndUtc: string | null;
+  cancelAtPeriodEnd: boolean;
+  hasPaidSubscription: boolean;
+  usage: { activeStaff: number; maxStaff: number; bookingsThisMonth: number; maxBookingsPerMonth: number | null };
+  plans: { plan: Plan; isCurrent: boolean; unavailable: string | null }[];
+};
+
+export type DemoCheckout = {
+  sessionId: string;
+  businessName: string;
+  plan: Plan;
+  ownerEmail: string;
+};
+
+export type SetupChecklist = {
+  hasServices: boolean;
+  hasStaff: boolean;
+  hasWorkingHours: boolean;
+  staffOfferServices: boolean;
+  done: boolean;
+};
+
+export type Business = {
+  id: string;
+  slug: string;
+  name: string;
+  tagline: string | null;
+  address: string | null;
+  phone: string | null;
+  currency: string;
+  timeZone: string;
+  slotStepMinutes: number;
+  minNoticeMinutes: number;
+  maxDaysAhead: number;
+  reminderHoursBefore: number;
+  freeCancellationHours: number;
+  setup: SetupChecklist;
+};
+
+export type AdminService = {
+  id: string;
+  name: string;
+  category: string;
+  description: string | null;
+  durationMinutes: number;
+  bufferMinutes: number;
+  price: number;
+  isActive: boolean;
+  sortOrder: number;
+};
+
+export type Weekday = "Sunday" | "Monday" | "Tuesday" | "Wednesday" | "Thursday" | "Friday" | "Saturday";
+
+export type HoursBlock = { dayOfWeek: Weekday; start: string; end: string };
+
+export type AdminStaff = {
+  id: string;
+  name: string;
+  title: string;
+  color: string;
+  isActive: boolean;
+  sortOrder: number;
+  serviceIds: string[];
+  workingHours: HoursBlock[];
+};
+
+export type SlugCheck = { slug: string; available: boolean; reason: string | null };

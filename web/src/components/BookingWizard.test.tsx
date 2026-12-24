@@ -46,10 +46,10 @@ const booking = {
 };
 
 const baseRoutes = {
-  "GET /api/salon": () => ({ body: salon }),
-  "GET /api/services": () => ({ body: services }),
-  "GET /api/staff": () => ({ body: staff }),
-  "GET /api/availability": () => ({ body: availability }),
+  "GET /api/t/lumen": () => ({ body: salon }),
+  "GET /api/t/lumen/services": () => ({ body: services }),
+  "GET /api/t/lumen/staff": () => ({ body: staff }),
+  "GET /api/t/lumen/availability": () => ({ body: availability }),
 };
 
 async function pickCutAnyoneAndTen(user: ReturnType<typeof userEvent.setup>) {
@@ -68,9 +68,9 @@ describe("BookingWizard", () => {
   });
 
   it("walks through service, staff, time and details to a confirmation", async () => {
-    const calls = fakeApi({ ...baseRoutes, "POST /api/bookings": () => ({ status: 201, body: { booking, manageToken: "tok123" } }) });
+    const calls = fakeApi({ ...baseRoutes, "POST /api/t/lumen/bookings": () => ({ status: 201, body: { booking, manageToken: "tok123" } }) });
     const user = userEvent.setup();
-    render(<BookingWizard />);
+    render(<BookingWizard slug="lumen" />);
 
     await pickCutAnyoneAndTen(user);
     await user.type(screen.getByRole("textbox", { name: "Full name" }), "Ava Fletcher");
@@ -80,7 +80,7 @@ describe("BookingWizard", () => {
     await user.click(screen.getByRole("button", { name: "Confirm booking" }));
 
     expect(await screen.findByText("You're booked in")).toBeTruthy();
-    expect(screen.getByRole("link", { name: "Manage booking" }).getAttribute("href")).toBe("/manage/tok123");
+    expect(screen.getByRole("link", { name: "Manage booking" }).getAttribute("href")).toBe("/s/lumen/manage/tok123");
 
     const post = calls.find((c) => c.method === "POST");
     expect(post?.body).toMatchObject({
@@ -95,13 +95,13 @@ describe("BookingWizard", () => {
   it("sends the visitor back to the times when someone else took the slot", async () => {
     const calls = fakeApi({
       ...baseRoutes,
-      "POST /api/bookings": () => ({
+      "POST /api/t/lumen/bookings": () => ({
         status: 409,
         body: { type: "slot_unavailable", title: "Sorry, that time is no longer available. Please pick another one.", status: 409 },
       }),
     });
     const user = userEvent.setup();
-    render(<BookingWizard />);
+    render(<BookingWizard slug="lumen" />);
 
     await pickCutAnyoneAndTen(user);
     await user.type(screen.getByRole("textbox", { name: "Full name" }), "Ava Fletcher");
@@ -112,19 +112,19 @@ describe("BookingWizard", () => {
     expect(screen.queryByRole("button", { name: "Confirm booking" })).toBeNull();
     expect(await screen.findByRole("button", { name: "14:30" })).toBeTruthy();
     // The free times were fetched again.
-    expect(calls.filter((c) => c.path === "/api/availability").length).toBeGreaterThanOrEqual(2);
+    expect(calls.filter((c) => c.path === "/api/t/lumen/availability").length).toBeGreaterThanOrEqual(2);
   });
 
   it("shows field errors from the API next to the fields", async () => {
     fakeApi({
       ...baseRoutes,
-      "POST /api/bookings": () => ({
+      "POST /api/t/lumen/bookings": () => ({
         status: 400,
         body: { type: "validation_failed", title: "Please check the highlighted fields.", errors: { "Customer.Email": ["'Email' is not a valid email address."] } },
       }),
     });
     const user = userEvent.setup();
-    render(<BookingWizard />);
+    render(<BookingWizard slug="lumen" />);
 
     await pickCutAnyoneAndTen(user);
     await user.type(screen.getByRole("textbox", { name: "Full name" }), "Ava");
@@ -133,5 +133,25 @@ describe("BookingWizard", () => {
 
     const emailField = screen.getByRole("textbox", { name: "Email" }).parentElement!;
     expect(await within(emailField).findByText(/not a valid email/)).toBeTruthy();
+  });
+
+  it("offers SMS reminders only when the business's plan includes them", async () => {
+    fakeApi({ ...baseRoutes, "GET /api/t/lumen": () => ({ body: { ...salon, smsReminders: false } }) });
+    const user = userEvent.setup();
+    render(<BookingWizard slug="lumen" />);
+
+    await pickCutAnyoneAndTen(user);
+
+    expect(screen.getByRole("textbox", { name: "Full name" })).toBeTruthy();
+    expect(screen.queryByRole("radio", { name: "Email and SMS" })).toBeNull();
+  });
+
+  it("explains when the business has paused online booking", async () => {
+    fakeApi({ ...baseRoutes, "GET /api/t/lumen": () => ({ body: { ...salon, acceptingBookings: false } }) });
+    render(<BookingWizard slug="lumen" />);
+
+    expect(await screen.findByText("Online booking is paused")).toBeTruthy();
+    expect(screen.getByText(/Please call \+44 20 0000 0000/)).toBeTruthy();
+    expect(screen.queryByRole("button", { name: /Men's cut/ })).toBeNull();
   });
 });

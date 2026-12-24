@@ -44,7 +44,39 @@ export function StatusBadge({ status }: { status: string }) {
 export function DemoBanner() {
   return (
     <div className="bg-stone-900 px-4 py-2 text-center text-xs text-stone-200">
-      Portfolio demo with a fictional salon. Bookings are real in the demo database, but no email or SMS leaves the server.
+      Portfolio demo with fictional businesses. Payments run in test mode only, and no email or SMS leaves the server.
+    </div>
+  );
+}
+
+export const inputClass =
+  "w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm focus:border-rose-500 focus:outline-none focus:ring-2 focus:ring-rose-200";
+
+export function Field({
+  label,
+  name,
+  hint,
+  error,
+  children,
+}: {
+  label: string;
+  name: string;
+  hint?: string;
+  error?: string[];
+  children: ReactNode;
+}) {
+  return (
+    <div>
+      <label htmlFor={name} className="mb-1 block text-sm font-medium">
+        {label}
+      </label>
+      {children}
+      {hint && !error && <p className="mt-1 text-xs text-stone-500">{hint}</p>}
+      {error && (
+        <p className="mt-1 text-xs text-red-700" role="alert">
+          {error.join(" ")}
+        </p>
+      )}
     </div>
   );
 }
