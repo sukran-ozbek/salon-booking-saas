@@ -1,4 +1,0 @@
-<Solution>
-  <Project Path="SalonBooking.Api/SalonBooking.Api.csproj" />
-  <Project Path="SalonBooking.Tests/SalonBooking.Tests.csproj" />
-</Solution>

@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="SalonSaas.Api/SalonSaas.Api.csproj" />
+  <Project Path="SalonSaas.Tests/SalonSaas.Tests.csproj" />
+</Solution>
