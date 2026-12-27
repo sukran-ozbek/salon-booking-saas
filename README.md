@@ -4,7 +4,7 @@ A small SaaS product built on top of my [salon booking app](https://github.com/s
 
 Every business in the demo is fictional. **Payments run only in test mode:** the default "demo" provider moves no money at all, and the optional Stripe provider refuses anything but a Stripe test key.
 
-> **Live demo:** _add your Vercel link here_ · **API docs:** _add your API link here_/swagger
+> **Live demo:** https://lumen-salon-saas.vercel.app · **API docs:** https://lumen-salon-saas.vercel.app/swagger
 >
 > **Demo logins** (password `demo1234`): `owner@lumen.example` (Studio plan) · `maya@lumen.example` (staff) · `owner@northside.example` (Starter trial)
 
