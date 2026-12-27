@@ -23,6 +23,8 @@ using SalonSaas.Api.Jobs;
 using SalonSaas.Api.Notifications;
 
 var builder = WebApplication.CreateBuilder(args);
+
+builder.Configuration.UseDatabaseUrlFromEnvironment();
 var config = builder.Configuration;
 var isTesting = builder.Environment.IsEnvironment("Testing");
 
